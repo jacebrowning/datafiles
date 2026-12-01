@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from datafiles.config import Meta
+from datafiles.converters import Integer, String
 from datafiles.mapper import Mapper, create_mapper
 
 
@@ -118,3 +119,49 @@ def describe_create_mapper():
         new_mapper = create_mapper(obj)
 
         expect(new_mapper) == obj.datafile
+
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            "{self.item_id}.yml",
+            "{self.item_id:03d}.yml",
+            "self.item/{self.item_id}.yml",
+        ],
+    )
+    def it_maps_fields_that_prefix_pattern_placeholders(expect, pattern):
+        @dataclass
+        class Item:
+            item_id: int
+            item: str
+
+            class Meta:
+                datafile_pattern = pattern
+
+        mapper = create_mapper(Item(item_id=1, item="hello"))
+
+        expect(mapper.attrs) == {"item": String}
+        expect(mapper.data) == {"item": "hello"}
+
+    def it_excludes_nested_pattern_placeholder_fields(expect):
+        @dataclass
+        class Item:
+            item_id: int
+            item: str
+
+            class Meta:
+                datafile_pattern = "{self.item_id.real}.yml"
+
+        mapper = create_mapper(Item(item_id=1, item="hello"))
+
+        expect(mapper.attrs) == {"item": String}
+        expect(mapper.data) == {"item": "hello"}
+
+    def it_maps_all_fields_when_pattern_is_none(expect):
+        @dataclass
+        class Item:
+            item_id: int
+            item: str
+
+        mapper = create_mapper(Item(item_id=1, item="hello"))
+
+        expect(mapper.attrs) == {"item_id": Integer, "item": String}
