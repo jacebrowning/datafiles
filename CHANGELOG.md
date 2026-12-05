@@ -1,5 +1,12 @@
 # Release Notes
 
+## 2.6.1 (2026-12-04)
+
+- Fixed `Manager.all()` handling of path values.
+- Fixed `Number` serialization of non-finite floats.
+- Fixed nested dataclasses to respect `defaults = False`.
+- Fixed patterns placeholders matching names with similar prefixes.
+
 ## 2.6 (2026-10-10)
 
 - Added support for Python 3.15.
