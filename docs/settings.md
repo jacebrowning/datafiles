@@ -38,6 +38,8 @@ items:
 
 adding or removing an item always results in a one-line change. Where as adding items to `items: []` produces a noisier diff and requires knowledge of the YAML specification to edit files by hand.
 
+Formats without a null value, such as TOML, can only store the list itself, so an empty list is written as `items = []`.
+
 To disable this behavior:
 
 ```python
