@@ -2,8 +2,8 @@
 
 # pylint: disable=unused-variable,assigning-non-slot,unsubscriptable-object
 
-from dataclasses import FrozenInstanceError
-from typing import Optional
+from dataclasses import FrozenInstanceError, field
+from typing import List, Optional
 
 import pytest
 
@@ -495,3 +495,46 @@ def describe_preservation():
             s2: 'e'
             s3: "f"
             """)
+
+
+def describe_empty_list():
+    def as_toml(expect):
+        @datafile("../tmp/sample.toml")
+        class Sample:
+            items: List[int] = field(default_factory=lambda: [1])
+
+        sample = Sample()
+        sample.items = []
+
+        expect(read("tmp/sample.toml")) == dedent("""
+            items = []
+            """)
+
+        expect(Sample().items) == []
+
+    def with_items(expect):
+        @datafile("../tmp/sample.toml")
+        class Sample:
+            items: List[int] = field(default_factory=list)
+
+        sample = Sample()
+        sample.items = [1, 2]
+
+        expect(read("tmp/sample.toml")) == dedent("""
+            items = [1, 2]
+            """)
+
+    def as_yaml(expect):
+        @datafile("../tmp/sample.yml")
+        class Sample:
+            items: List[int] = field(default_factory=lambda: [1])
+
+        sample = Sample()
+        sample.items = []
+
+        expect(read("tmp/sample.yml")) == dedent("""
+            items:
+              -
+            """)
+
+        expect(Sample().items) == []
