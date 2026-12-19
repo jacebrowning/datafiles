@@ -36,6 +36,15 @@ def describe_serialize():
               two: 2
             """)
 
+    def describe_toml():
+        def it_writes_empty_lists_as_arrays(expect):
+            data = {"key": "value", "items": []}
+            text = formats.serialize(data, ".toml")
+            expect(text) == dedent("""
+            key = "value"
+            items = []
+            """)
+
 
 def describe_deserialize():
     @pytest.fixture
