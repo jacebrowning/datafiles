@@ -16,26 +16,6 @@ from . import types, utils
 _REGISTRY: Dict[str, type] = {}
 
 
-def _without_empty_list_markers(data):
-    """Replace the empty-list marker with an actual empty list.
-
-    ``MINIMAL_DIFFS`` stores an empty list as ``[None]`` so that adding an item
-    is a one-line change in YAML. TOML has no null value, so the marker cannot
-    be written at all; the empty list can.
-
-    """
-    if isinstance(data, dict):
-        return {key: _without_empty_list_markers(value) for key, value in data.items()}
-
-    if isinstance(data, list):
-        if data == [None]:
-            return []
-
-        return [_without_empty_list_markers(value) for value in data]
-
-    return data
-
-
 def register(extension: str, formatter: type):
     """Associate the given file extension with a formatter class."""
     _REGISTRY[extension] = formatter
@@ -109,7 +89,23 @@ class TOML(Formatter):
     def serialize(cls, data):
         import tomlkit
 
-        return tomlkit.dumps(_without_empty_list_markers(data))
+        data = cls._format_empty_lists(data)
+
+        return tomlkit.dumps(data)
+
+    @staticmethod
+    def _format_empty_lists(data):
+        """Replace empty list markers, since TOML has no null value."""
+        if isinstance(data, dict):
+            return {key: TOML._format_empty_lists(value) for key, value in data.items()}
+
+        if isinstance(data, list):
+            if data == [None]:
+                return []
+
+            return [TOML._format_empty_lists(value) for value in data]
+
+        return data
 
 
 class YAML(Formatter):
