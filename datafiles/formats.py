@@ -89,7 +89,23 @@ class TOML(Formatter):
     def serialize(cls, data):
         import tomlkit
 
+        data = cls._format_empty_lists(data)
+
         return tomlkit.dumps(data)
+
+    @staticmethod
+    def _format_empty_lists(data):
+        """Replace empty list markers, since TOML has no null value."""
+        if isinstance(data, dict):
+            return {key: TOML._format_empty_lists(value) for key, value in data.items()}
+
+        if isinstance(data, list):
+            if data == [None]:
+                return []
+
+            return [TOML._format_empty_lists(value) for value in data]
+
+        return data
 
 
 class YAML(Formatter):
