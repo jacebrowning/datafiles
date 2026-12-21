@@ -1119,53 +1119,53 @@ files = [
 ]
 
 [[package]]
-name = "httpcore"
-version = "1.0.9"
+name = "httpcore2"
+version = "2.3.0"
 description = "A minimal low-level HTTP client."
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "httpcore-1.0.9-py3-none-any.whl", hash = "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"},
-    {file = "httpcore-1.0.9.tar.gz", hash = "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8"},
+    {file = "httpcore2-2.3.0-py3-none-any.whl", hash = "sha256:477e9e334f74e5240dcac002e890580f36a57d40ff0fb14cc9655731d23b8415"},
+    {file = "httpcore2-2.3.0.tar.gz", hash = "sha256:07327e251560960eea8e969d92d4c6a325feb13cca39e25340731336c3baf924"},
 ]
 
 [package.dependencies]
-certifi = "*"
 h11 = ">=0.16"
+truststore = ">=0.10"
 
 [package.extras]
-asyncio = ["anyio (>=4.0,<5.0)"]
+asyncio = ["anyio (>=4.5.0,<5.0)"]
 http2 = ["h2 (>=3,<5)"]
 socks = ["socksio (==1.*)"]
 trio = ["trio (>=0.22.0,<1.0)"]
 
 [[package]]
-name = "httpx"
-version = "0.27.0"
+name = "httpx2"
+version = "2.3.0"
 description = "The next generation HTTP client."
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "httpx-0.27.0-py3-none-any.whl", hash = "sha256:71d5465162c13681bff01ad59b2cc68dd838ea1f10e51574bac27103f00c91a5"},
-    {file = "httpx-0.27.0.tar.gz", hash = "sha256:a0cb88a46f32dc874e04ee956e4c2764aba2aa228f650b06788ba6bda2962ab5"},
+    {file = "httpx2-2.3.0-py3-none-any.whl", hash = "sha256:6f393663bdf6dbe7fe90118e3eb5b2bd024a675cae0390ac08cec9198812d8b7"},
+    {file = "httpx2-2.3.0.tar.gz", hash = "sha256:227e7c41d95a76d4077a52640564132777215fc3394e07b66a3116c33d668fa9"},
 ]
 
 [package.dependencies]
 anyio = "*"
-certifi = "*"
-httpcore = "==1.*"
+httpcore2 = "2.3.0"
 idna = "*"
-sniffio = "*"
+truststore = ">=0.10"
 
 [package.extras]
 brotli = ["brotli ; platform_python_implementation == \"CPython\"", "brotlicffi ; platform_python_implementation != \"CPython\""]
-cli = ["click (==8.*)", "pygments (==2.*)", "rich (>=10,<14)"]
+cli = ["click (==8.*)", "pygments (==2.*)", "rich (>=10,<15)"]
 http2 = ["h2 (>=3,<5)"]
 socks = ["socksio (==1.*)"]
+zstd = ["zstandard (>=0.18.0) ; python_version <= \"3.13\""]
 
 [[package]]
 name = "idna"
@@ -1447,15 +1447,15 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "jupyter-builder"
-version = "1.0.2"
+version = "1.4.0"
 description = "JupyterLab build tools"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "jupyter_builder-1.0.2-py3-none-any.whl", hash = "sha256:b024f65d36e1d530542db597b00dd513261aa59842e0d0fbbb1015a9f1935e9c"},
-    {file = "jupyter_builder-1.0.2.tar.gz", hash = "sha256:6155d78a5325010532a6419ffcba89eac643fd1aa56ea83115e661924d6f6aab"},
+    {file = "jupyter_builder-1.4.0-py3-none-any.whl", hash = "sha256:ccf76aec76d30e3d70c959364a5827efeb027997caa24056f9746cae05d22d8a"},
+    {file = "jupyter_builder-1.4.0.tar.gz", hash = "sha256:55ca9b5fe7710065a43c8efa144ef648370319765810fe365355ec878c94b4ef"},
 ]
 
 [package.dependencies]
@@ -1463,8 +1463,8 @@ jupyter-core = "*"
 traitlets = "*"
 
 [package.extras]
-dev = ["build", "hatch", "mypy", "pre-commit", "ruff (==0.15.11)"]
-test = ["copier (>=9.3,<10)", "coverage", "jinja2-time", "pytest (>=7.0)", "pytest-check-links (>=0.7)", "pytest-cov"]
+dev = ["build", "hatch", "mypy", "pre-commit", "ruff (==0.17.6)"]
+test = ["copier (>=9.3,<10)", "coverage[toml] (>=7.10.6)", "deptry", "jinja2-time", "jsonschema", "pytest (>=7.3)", "pytest-check-links (>=0.7)", "pytest-cov (>=7)"]
 
 [[package]]
 name = "jupyter-client"
@@ -1614,36 +1614,36 @@ test = ["jupyter-server (>=2.0.0)", "pytest (>=7.0)", "pytest-jupyter[server] (>
 
 [[package]]
 name = "jupyterlab"
-version = "4.6.7"
+version = "4.7.0"
 description = "JupyterLab computational environment"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "jupyterlab-4.6.7-py3-none-any.whl", hash = "sha256:82e0cf5e5b6e84783712a72248439089f8405f3d78ccae02f3a4e38d63584af3"},
-    {file = "jupyterlab-4.6.7.tar.gz", hash = "sha256:59fb3e05fbb1b3ec17f0c87c7bc6123777074b9d1447b60fa094ec67e0e0072f"},
+    {file = "jupyterlab-4.7.0-py3-none-any.whl", hash = "sha256:90370f33a822029fb5729f40a392883088b416cad3ad4611f44893b87cd20f39"},
+    {file = "jupyterlab-4.7.0.tar.gz", hash = "sha256:e8b3b8fc9a95bfaaf8e25fea0d4bd5eb7735a62eab3cc13d54e04ff985486baf"},
 ]
 
 [package.dependencies]
-async-lru = ">=1.0.0"
-httpx = ">=0.25.0,<1"
+async-lru = ">=2.0.0"
+httpx2 = ">=2,<3"
 ipykernel = ">=6.5.0,!=6.30.0"
 jinja2 = ">=3.0.3"
-jupyter-builder = ">=1.0.2"
+jupyter-builder = ">=1.4.0"
 jupyter-core = "*"
 jupyter-lsp = ">=2.0.0"
 jupyter-server = ">=2.19.0,<3"
-jupyterlab-server = ">=2.28.0,<3"
+jupyterlab-server = ">=2.29.0,<3"
 notebook-shim = ">=0.2"
-packaging = ">=23.2"
+packaging = ">=24.2"
 tornado = ">=6.2.0"
 traitlets = "*"
-typing-extensions = {version = ">=4.4.0", markers = "python_version < \"3.12\""}
+typing-extensions = {version = ">=4.6.1", markers = "python_version < \"3.12\""}
 
 [package.extras]
-dev = ["build", "bump2version", "coverage", "hatch", "pre-commit", "pytest-cov", "ruff (==0.15.15)", "shellcheck-py"]
-docs-screenshots = ["altair (==6.0.0)", "ipykernel (<7.0)", "ipython (==8.16.1)", "ipywidgets (==8.1.5)", "jupyterlab-geojson (==3.4.0)", "jupyterlab-language-pack-zh-cn (==4.3.post1)", "matplotlib (==3.10.0)", "nbconvert (>=7.0.0)", "pandas (==2.2.3)", "scipy (==1.15.1)"]
+dev = ["build", "bump-my-version (>=1,<2)", "coverage", "hatch", "mypy (==2.4.1)", "pre-commit", "pytest-cov", "ruff (==0.17.4)", "shellcheck-py"]
+docs-screenshots = ["altair (==6.3.0)", "ipython (==9.16.1)", "ipywidgets (==8.1.9)", "jupyterlab-geojson (==3.4.0)", "jupyterlab-language-pack-zh-cn (==4.5.post3)", "matplotlib (==3.11.2)", "nbconvert (>=7.0.0)", "pandas (==3.1.1)", "scipy (==1.17.1)"]
 test = ["coverage", "pytest (>=7.0)", "pytest-check-links (>=0.7)", "pytest-console-scripts", "pytest-cov", "pytest-jupyter (>=0.5.3)", "pytest-timeout", "pytest-tornasync", "pytest-xdist", "requests", "requests-cache", "virtualenv"]
 upgrade-extension = ["copier (>=9,<10)", "jinja2-time (<0.3)", "pydantic (<3.0)", "pyyaml-include (<3.0)", "tomli-w (<2.0)"]
 
@@ -1662,15 +1662,15 @@ files = [
 
 [[package]]
 name = "jupyterlab-server"
-version = "2.28.0"
+version = "2.29.0"
 description = "A set of server components for JupyterLab and JupyterLab like applications."
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.10"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "jupyterlab_server-2.28.0-py3-none-any.whl", hash = "sha256:e4355b148fdcf34d312bbbc80f22467d6d20460e8b8736bf235577dd18506968"},
-    {file = "jupyterlab_server-2.28.0.tar.gz", hash = "sha256:35baa81898b15f93573e2deca50d11ac0ae407ebb688299d3a5213265033712c"},
+    {file = "jupyterlab_server-2.29.0-py3-none-any.whl", hash = "sha256:d2d164e8bc14340afc1dfcc6bddfb31165800af41d94cbf6cae29d1ad96eb993"},
+    {file = "jupyterlab_server-2.29.0.tar.gz", hash = "sha256:6253ab24fda184633dfbf12239a742e24a1f795eadf221f97032e1db0ce19b77"},
 ]
 
 [package.dependencies]
@@ -1684,8 +1684,8 @@ requests = ">=2.31"
 
 [package.extras]
 docs = ["autodoc-traits", "jinja2 (<3.2.0)", "mistune (<4)", "myst-parser", "pydata-sphinx-theme", "sphinx", "sphinx-copybutton", "sphinxcontrib-openapi (>0.8)"]
-openapi = ["openapi-core (>=0.18.0,<0.19.0)", "ruamel-yaml"]
-test = ["hatch", "ipykernel", "openapi-core (>=0.18.0,<0.19.0)", "openapi-spec-validator (>=0.6.0,<0.8.0)", "pytest (>=7.0,<8)", "pytest-console-scripts", "pytest-cov", "pytest-jupyter[server] (>=0.6.2)", "pytest-timeout", "requests-mock", "ruamel-yaml", "sphinxcontrib-spelling", "strict-rfc3339", "werkzeug"]
+openapi = ["openapi-core (>=0.19,<0.24)", "ruamel-yaml"]
+test = ["hatch", "ipykernel", "openapi-core (>=0.19,<0.24)", "openapi-spec-validator (>=0.7.1,<0.9.0)", "pytest (>=7.0,<8)", "pytest-console-scripts", "pytest-cov", "pytest-jupyter[server] (>=0.6.2)", "pytest-timeout", "requests-mock", "ruamel-yaml", "sphinxcontrib-spelling", "strict-rfc3339", "werkzeug"]
 
 [[package]]
 name = "librt"
@@ -2325,29 +2325,29 @@ files = [
 
 [[package]]
 name = "notebook"
-version = "7.6.6"
+version = "7.7.0"
 description = "Jupyter Notebook - A web-based notebook environment for interactive computing"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["dev"]
 markers = "os_name != \"nt\""
 files = [
-    {file = "notebook-7.6.6-py3-none-any.whl", hash = "sha256:24af37c424a6591741f2859ce2f0a7a3bbbdde17dc9ec6f4a73cf5c26fcaa1e7"},
-    {file = "notebook-7.6.6.tar.gz", hash = "sha256:283dbbc719200315f2bba01f616a6eb0ee12438cde3a5689eaca8652be2fb6b0"},
+    {file = "notebook-7.7.0-py3-none-any.whl", hash = "sha256:57101923d0a2e5ab437b8debfecc4c9b5226e3b1b876c0fe7a35fc140e0043ef"},
+    {file = "notebook-7.7.0.tar.gz", hash = "sha256:1d513b067d791010419cf343582ce7cb6e45a1555fc9fc7786286ebe3e83cb73"},
 ]
 
 [package.dependencies]
-jupyter-builder = ">=1.0.2,<2"
+jupyter-builder = ">=1.4.0,<2"
 jupyter-server = ">=2.19.0,<3"
-jupyterlab = ">=4.6.7,<4.7"
-jupyterlab-server = ">=2.28.0,<3"
+jupyterlab = ">=4.7.0,<4.8"
+jupyterlab-server = ">=2.29.0,<3"
 notebook-shim = ">=0.2,<0.3"
 tornado = ">=6.2.0"
 
 [package.extras]
 dev = ["hatch", "pre-commit"]
 docs = ["myst-parser", "nbsphinx", "pydata-sphinx-theme", "sphinx (>=1.3.6)", "sphinxcontrib-github-alt", "sphinxcontrib-spelling"]
-test = ["ipykernel", "jupyter-server[test] (>=2.19.0,<3)", "jupyterlab-server[test] (>=2.28.0,<3)", "nbval", "pytest (>=7.0)", "pytest-console-scripts", "pytest-timeout", "pytest-tornasync", "requests"]
+test = ["ipykernel", "jupyter-server[test] (>=2.19.0,<3)", "jupyterlab-server[test] (>=2.29.0,<3)", "nbval", "pytest (>=7.0)", "pytest-console-scripts", "pytest-timeout", "pytest-tornasync", "requests"]
 
 [[package]]
 name = "notebook-shim"
@@ -2383,14 +2383,14 @@ files = [
 
 [[package]]
 name = "packaging"
-version = "24.0"
+version = "26.4"
 description = "Core utilities for Python packages"
 optional = false
-python-versions = ">=3.7"
+python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "packaging-24.0-py3-none-any.whl", hash = "sha256:2ddfb553fdf02fb784c234c7ba6ccc288296ceabec964ad2eae3777778130bc5"},
-    {file = "packaging-24.0.tar.gz", hash = "sha256:eb82c5e3e56209074766e6885bb04b8c38a0c015d0a30036ebe7ece34c9989e9"},
+    {file = "packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"},
+    {file = "packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"},
 ]
 
 [[package]]
@@ -3518,19 +3518,6 @@ files = [
 ]
 
 [[package]]
-name = "sniffio"
-version = "1.3.1"
-description = "Sniff out which async library your code is running under"
-optional = false
-python-versions = ">=3.7"
-groups = ["dev"]
-markers = "os_name != \"nt\""
-files = [
-    {file = "sniffio-1.3.1-py3-none-any.whl", hash = "sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"},
-    {file = "sniffio-1.3.1.tar.gz", hash = "sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc"},
-]
-
-[[package]]
 name = "snowballstemmer"
 version = "3.0.1"
 description = "This package provides 32 stemmers for 30 languages generated from Snowball algorithms."
@@ -3736,6 +3723,19 @@ files = [
 [package.extras]
 docs = ["myst-parser", "pydata-sphinx-theme", "sphinx"]
 test = ["argcomplete (>=3.0.3)", "mypy (>=1.7.0)", "pre-commit", "pytest (>=7.0,<8.2)", "pytest-mock", "pytest-mypy-testing"]
+
+[[package]]
+name = "truststore"
+version = "0.10.5"
+description = "Verify certificates using native system trust stores"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+markers = "os_name != \"nt\""
+files = [
+    {file = "truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"},
+    {file = "truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd"},
+]
 
 [[package]]
 name = "types-python-dateutil"
