@@ -137,10 +137,14 @@ class Mapper:
                 )
                 nested = getattr(self._instance, name, None)
                 meta = getattr(nested.__class__, "Meta", None)
+                # A 'config.Meta' instance only holds the default options, so it
+                # does not override a parent that includes default values.
+                explicit = isinstance(meta, type) and hasattr(meta, "datafile_defaults")
                 if (
                     dataclasses.is_dataclass(nested)
                     and meta is not None
                     and getattr(meta, "datafile_defaults", False) is False
+                    and (explicit or not include_default_values)
                 ):
                     default_to_skip = {
                         field.name: get_default_field_value(nested, field.name)

@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+
+- Fixed nested dataclasses to include default values when only the parent sets `defaults = True`.
+
 ## 2.6.1 (2026-12-04)
 
 - Fixed `Manager.all()` handling of path values.
