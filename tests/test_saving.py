@@ -465,6 +465,22 @@ def describe_preservation():
                 score: 2.0
             """)
 
+    def with_null_before_commented_list_item(expect):
+        sample = SampleWithListOfDataclasses()
+        write("tmp/sample.yml", "items:\n  - null\n  - name: b  # Item\n    score: 2\n")
+
+        sample.datafile.load()
+        sample.items[0].name = "a"
+        sample.datafile.save()
+
+        expect(read("tmp/sample.yml")) == dedent("""
+            items:
+              - name: a
+                score: 0.0
+              - name: b  # Item
+                score: 2.0
+            """)
+
     @pytest.fixture
     def commented_list():
         sample = SampleWithListOfDataclasses()
