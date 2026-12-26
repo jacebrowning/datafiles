@@ -149,6 +149,8 @@ def deserialize(path: Path, extension: str, *, formatter=None) -> Dict:
     if formatter is None:
         formatter = _get_formatter(extension)
     with path.open("r") as file_object:
+        if file_object.read(1) != "\ufeff":  # skip a UTF-8 byte order mark
+            file_object.seek(0)
         data = formatter.deserialize(file_object)
         if data is None:
             log.debug(f"No data in {path}")
