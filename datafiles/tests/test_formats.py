@@ -75,6 +75,21 @@ def describe_deserialize():
             data = formats.deserialize(path, ".toml")
             expect(data) == {}
 
+    def describe_byte_order_mark():
+        @pytest.mark.parametrize(
+            ("extension", "text"),
+            [
+                (".yaml", "key: 1"),
+                (".json", '{"key": 1}'),
+                (".json5", '{"key": 1}'),
+                (".toml", "key = 1"),
+            ],
+        )
+        def it_is_ignored(expect, path, extension, text):
+            path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+            data = formats.deserialize(path, extension)
+            expect(data) == {"key": 1}
+
     def with_unknown_extension(expect, path):
         with expect.raises(ValueError):
             formats.deserialize(path, ".xyz")
