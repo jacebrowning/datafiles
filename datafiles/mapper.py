@@ -7,6 +7,7 @@ import inspect
 import os
 import string
 from contextlib import suppress
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -45,6 +46,7 @@ class Mapper:
         self._infer = infer
         self._last_load = 0.0
         self._last_data: Dict = {}
+        self._loaded_lists: Dict[str, tuple[tuple, list]] = {}
         self._root = root
 
     @property
@@ -116,9 +118,9 @@ class Mapper:
             include_default_values = self.defaults
 
         if self.infer:
-            data = recursive_update(self._last_data, self._instance.__dict__)
+            data = self._instance.__dict__.copy()
         else:
-            data = recursive_update(self._last_data, dataclasses.asdict(self._instance))
+            data = dataclasses.asdict(self._instance)
 
         for name in list(data.keys()):
             if name not in self.attrs:
@@ -147,11 +149,10 @@ class Mapper:
                         for field in dataclasses.fields(nested)
                     }
 
-                new_value = converter.to_preserialization_data(
+                data[name] = converter.to_preserialization_data(
                     value,
                     default_to_skip=default_to_skip,
                 )
-                data[name] = recursive_update(value, new_value)
 
             elif (
                 value == get_default_field_value(self._instance, name)
@@ -164,6 +165,25 @@ class Mapper:
                 log.debug(f"Converting '{name}' value with {converter}: {value!r}")
                 data[name] = converter.to_preserialization_data(value)
 
+        # Keep item comments for edits and appends only if every loaded
+        # object is still in its original position.
+        for name, (loaded, source) in self._loaded_lists.items():
+            items = getattr(self._instance, name)
+            converted = data.get(name)
+            if (
+                isinstance(items, list)
+                and isinstance(converted, list)
+                and len(converted) == len(items) >= len(loaded)
+                and all(item is original for item, original in zip(items, loaded))
+            ):
+                for index, old in enumerate(source):
+                    if isinstance(old, dict):
+                        # YAML aliases can share a mapping between positions.
+                        converted[index] = recursive_update(
+                            deepcopy(old), converted[index], merge_lists=False
+                        )
+
+        data = recursive_update(self._last_data, data, merge_lists=False)
         log.debug(f"Preserialized object data: {data}")
         return data
 
@@ -199,6 +219,7 @@ class Mapper:
 
         data = formats.deserialize(self.path, self.path.suffix)
         self._last_data = data
+        self._loaded_lists.clear()
         display(self.path, data)
 
         with hooks.disabled():
@@ -208,7 +229,7 @@ class Mapper:
                     self.attrs[name] = self._infer_attr(name, value)
 
             for name, converter in self.attrs.items():
-                self._set_value(self._instance, name, converter, data, _first_load)
+                self._set_value(name, converter, data, _first_load)
 
             hooks.apply(self._instance, self)
 
@@ -242,8 +263,8 @@ class Mapper:
         log.debug(f"Inferring {name!r} type: {cls}")
         return map_type(cls, name=name)
 
-    @staticmethod
-    def _set_value(instance, name, converter, data, first_load):
+    def _set_value(self, name, converter, data, first_load):
+        instance = self._instance
         log.debug(f"Converting '{name}' data with {converter}")
 
         file_value = data.get(name, Missing)
@@ -271,6 +292,14 @@ class Mapper:
                 )
         else:
             value = converter.to_python_value(file_value, target_object=init_value)
+
+        if (
+            isinstance(file_value, list)
+            and isinstance(value, list)
+            and len(value) == len(file_value)
+            and all(dataclasses.is_dataclass(item) for item in value)
+        ):
+            self._loaded_lists[name] = tuple(value), file_value
 
         log.debug(f"Setting '{name}' value: {value!r}")
         object.__setattr__(instance, name, value)
