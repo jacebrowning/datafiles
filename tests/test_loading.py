@@ -3,6 +3,7 @@
 # pylint: disable=unused-variable
 
 from dataclasses import FrozenInstanceError, dataclass, field
+from enum import Enum
 
 import pytest
 
@@ -238,6 +239,44 @@ def describe_nesting():
         expect(sample.score) == 0.0
         expect(sample.nested.name) == "bar"
         expect(sample.nested.score) == 0.0
+
+    def with_missing_keys_and_defaults(expect):
+        class Color(Enum):
+            RED = "red"
+            BLUE = "blue"
+
+        @dataclass
+        class Item:
+            name: str
+            count: int = 1
+            color: Color = Color.RED
+            tags: list[str] = field(default_factory=lambda: ["new"])
+            score: float = field(kw_only=True)
+
+        @datafile("../tmp/sample.yml")
+        class Inventory:
+            items: list[Item] = field(default_factory=list)
+            extra: Item | None = None
+
+        write(
+            "tmp/sample.yml",
+            """
+            items:
+              - name: apple
+              - name: pear
+                count: 0
+            extra:
+              name: plum
+            """,
+        )
+
+        sample = Inventory()
+
+        expect(sample.items) == [
+            Item("apple", 1, Color.RED, ["new"], score=0.0),
+            Item("pear", 0, Color.RED, ["new"], score=0.0),
+        ]
+        expect(sample.extra) == Item("plum", 1, Color.RED, ["new"], score=0.0)
 
     def with_missing_nested_object(sample, expect):
         sample.nested = _NestedSample1(name="bar", score=8)
