@@ -14,7 +14,7 @@ import log
 from cached_property import cached_property
 
 from . import config, formats, hooks
-from .converters import Converter, map_type
+from .converters import Converter, List, map_type
 from .types import Missing, Trilean
 from .utils import display, get_default_field_value, recursive_update, write
 
@@ -218,8 +218,6 @@ class Mapper:
     def _infer_attr(name, value):
         cls: Any = type(value)
         if issubclass(cls, list):
-            with suppress(TypeError):
-                cls.__origin__ = list
             if value:
                 item_cls = type(value[0])
                 for item in value:
@@ -230,8 +228,10 @@ class Mapper:
             else:
                 log.warn(f"{name!r} list type cannot be inferred")
                 item_cls = Converter
+            if issubclass(item_cls, list):
+                item_cls = Converter  # nested items keep their own types
             log.debug(f"Inferring {name!r} type: {cls} of {item_cls}")
-            return map_type(cls, name=name, item_cls=item_cls)  # type: ignore
+            return List.of_type(map_type(item_cls))  # type: ignore
 
         if issubclass(cls, dict):
             with suppress(TypeError):
