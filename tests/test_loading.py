@@ -278,6 +278,37 @@ def describe_nesting():
         expect(sample.nested.score) == 3.4
         expect(hasattr(sample.nested, "extra")).is_(False)
 
+    def with_non_init_fields(expect):
+        @dataclass
+        class Nested:
+            name: str
+            size: int = field(init=False, default=0)
+
+            def __post_init__(self):
+                self.size = len(self.name)
+
+        @datafile("../tmp/sample.yml", manual=True)
+        class Sample:
+            nested: Nested
+
+        sample = Sample(Nested("abc"))
+        sample.datafile.save()
+        expect(sample.datafile.text) == "nested:\n  name: abc\n"
+
+        write(
+            "tmp/sample.yml",
+            """
+            nested:
+              name: abcde
+              size: 1
+            """,
+        )
+
+        sample.datafile.load()
+
+        expect(sample.nested.name) == "abcde"
+        expect(sample.nested.size) == 5
+
     def with_multiple_levels(expect):
         @dataclass
         class Bottom:
