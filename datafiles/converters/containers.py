@@ -201,7 +201,10 @@ class Dataclass(Converter):
                 converted = converter.to_python_value(data[name], target_object=None)
             else:
                 if target_object is None or target_object is Missing:
-                    converted = converter.to_python_value(None, target_object=None)
+                    default = get_default_field_value(cls.DATACLASS, name)
+                    if default is Missing:
+                        default = None
+                    converted = converter.to_python_value(default, target_object=None)
                 else:
                     converted = get_default_field_value(target_object, name)
                     if converted is Missing:

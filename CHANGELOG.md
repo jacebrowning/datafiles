@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+
+- Fixed loading of missing keys in lists of dataclasses and optional dataclasses to use the default values of their fields.
+
 ## 2.6.1 (2026-12-04)
 
 - Fixed `Manager.all()` handling of path values.
