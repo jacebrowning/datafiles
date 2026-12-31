@@ -110,6 +110,38 @@ def describe_automatic_with_defaults():
                 "nested": {"name": "b"},
             }
 
+    def describe_nested_without_override():
+        def when_meta_has_other_options(expect):
+            @dataclass
+            class Nested:
+                name: str
+                score: float = 1 / 4
+
+                class Meta:
+                    datafile_attrs = {"score": datafiles.converters.Float}
+
+            @datafile("../tmp/{self.key}.yml", defaults=True)
+            class Sample:
+                key: int
+                nested: Nested
+
+            sample = Sample(1, Nested(name="b"))
+            expect(sample.datafile.data) == {"nested": {"name": "b", "score": 0.25}}
+
+        def when_datafile(expect):
+            @datafile("../tmp/nested/{self.name}.yml")
+            class Nested:
+                name: str
+                score: float = 1 / 4
+
+            @datafile("../tmp/{self.key}.yml", defaults=True)
+            class Sample:
+                key: int
+                nested: Nested
+
+            sample = Sample(1, Nested(name="b"))
+            expect(sample.datafile.data) == {"nested": {"name": "b", "score": 0.25}}
+
 
 def describe_manual():
     """Test creating a datafile using the model class."""
