@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+
+- Fixed a crash on empty `Number` values with Python 3.11.
+
 ## 2.6.1 (2026-12-04)
 
 - Fixed `Manager.all()` handling of path values.

@@ -244,6 +244,7 @@ def describe_converter():
             convert = converters.Number.to_python_value
             expect(convert(1.23)).isinstance(float)
             expect(convert(42)).isinstance(int)
+            expect(convert(None)) == 0
 
         def when_text(expect):
             convert = converters.Text.to_python_value
@@ -343,6 +344,7 @@ def describe_converter():
             convert = converters.Number.to_preserialization_data
             expect(convert(1.23)).isinstance(float)
             expect(convert(42)).isinstance(int)
+            expect(convert(None)) == 0
 
         def when_number_is_not_finite(expect):
             convert = converters.Number.to_preserialization_data
