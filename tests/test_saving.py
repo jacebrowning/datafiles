@@ -423,7 +423,6 @@ def describe_preservation():
               score: 4.0    # Nested line
             """)
 
-    @pytest.mark.xfail(reason="https://github.com/jacebrowning/datafiles/issues/171")
     def with_comments_on_list_items(expect):
         sample = SampleWithListOfDataclasses()
 
@@ -458,13 +457,123 @@ def describe_preservation():
               # Section
 
               - name: a     # Item
-                score: 1
+                score: 1.0
 
               # Section
 
               - name: c     # Item
-                score: 2
+                score: 2.0
             """)
+
+    def with_null_before_commented_list_item(expect):
+        sample = SampleWithListOfDataclasses()
+        write("tmp/sample.yml", "items:\n  - null\n  - name: b  # Item\n    score: 2\n")
+
+        sample.datafile.load()
+        sample.items[0].name = "a"
+        sample.datafile.save()
+
+        expect(read("tmp/sample.yml")) == dedent("""
+            items:
+              - name: a
+                score: 0.0
+              - name: b  # Item
+                score: 2.0
+            """)
+
+    @pytest.fixture
+    def commented_list():
+        sample = SampleWithListOfDataclasses()
+        write(
+            "tmp/sample.yml",
+            """
+            items:
+              - name: a  # First
+                score: 1
+              - name: b  # Second
+                score: 2
+            """,
+        )
+        sample.datafile.load()
+        return sample
+
+    @pytest.mark.parametrize(
+        "order",
+        ["b", "cab", "ba", "ac"],
+        ids=["delete-first", "insert-first", "reverse", "replace-last"],
+    )
+    def after_changing_list_items(commented_list, order, expect):
+        sample = commented_list
+        a, b = sample.items
+        items = {"a": a, "b": b, "c": _NestedSample1("c", 3)}
+        sample.items[:] = [items[name] for name in order]
+
+        sample.datafile.save()
+        text = read("tmp/sample.yml")
+        for line in text.splitlines():
+            if "# First" in line:
+                expect(line).contains("name: a")
+            if "# Second" in line:
+                expect(line).contains("name: b")
+
+        sample.datafile.save()
+        expect(read("tmp/sample.yml")) == text
+        sample.datafile.load()
+        expect([item.name for item in sample.items]) == list(order)
+
+    def after_appending_list_item(commented_list, expect):
+        sample = commented_list
+        sample.items.append(_NestedSample1("c", 3))
+        sample.datafile.save()
+
+        text = read("tmp/sample.yml")
+        expect(text).contains("name: a  # First")
+        expect(text).contains("name: b  # Second")
+        expect(text).contains("name: c\n    score: 3.0")
+
+    def with_aliased_list_items(expect):
+        sample = SampleWithListOfDataclasses()
+        write("tmp/sample.yml", "items: [&first {name: a, score: 1}, *first]\n")
+
+        sample.datafile.load()
+        sample.items[0].name = "b"
+        sample.datafile.save()
+
+        sample.datafile.load()
+        expect(sample.items) == [_NestedSample1("b", 1.0), _NestedSample1("a", 1.0)]
+
+    def with_shared_nested_mapping_on_list_items(expect):
+        @datafile
+        class Item:
+            nested: _NestedSample1
+
+        @datafile("../tmp/sample.yml", manual=True)
+        class Sample:
+            items: List[Item] = field(default_factory=list)
+            history: List[dict] = field(default_factory=list)
+
+        write(
+            "tmp/sample.yml",
+            """
+            items:
+              - nested: &shared {name: a, score: 1}
+              - nested: *shared
+            history:
+              - original: *shared
+            """,
+        )
+        sample = Sample()
+        sample.items[1].nested.score = 9
+
+        data = sample.datafile.data
+        expect(sample.history[0]["original"]["score"]) == 1
+        expect([item["nested"]["score"] for item in data["items"]]) == [1.0, 9.0]
+
+        sample.datafile.save()
+        sample.datafile.load()
+        expect(sample.items[0].nested.score) == 1.0
+        expect(sample.items[1].nested.score) == 9.0
+        expect(sample.history[0]["original"]["score"]) == 1
 
     def with_quotes(expect):
         @datafile("../tmp/sample.yml", manual=True)

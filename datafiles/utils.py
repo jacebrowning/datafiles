@@ -63,18 +63,15 @@ def dictify(value):
     return value
 
 
-def recursive_update(old: Dict, new: Dict) -> Dict:
-    """Recursively update a dictionary, keeping equivalent objects."""
-    return _merge(old, new)
+def recursive_update(old: Dict, new: Dict, *, merge_lists: bool = True) -> Dict:
+    """Update mappings in place, optionally merging lists by position."""
+    return _merge(old, new, merge_lists)
 
 
-def _merge(old: Any, new: Any) -> Any:
-    if old is None:
-        return new
-
-    if isinstance(new, dict):
+def _merge(old: Any, new: Any, merge_lists: bool = True) -> Any:
+    if isinstance(new, dict) and isinstance(old, dict):
         for key, value in new.items():
-            old[key] = _merge(old.get(key), value)
+            old[key] = _merge(old.get(key), value, merge_lists)
 
         for key in list(old.keys()):
             if key not in new:
@@ -82,7 +79,7 @@ def _merge(old: Any, new: Any) -> Any:
 
         return old
 
-    if isinstance(new, list):
+    if isinstance(new, list) and isinstance(old, list) and merge_lists:
         for index, new_item in enumerate(new):
             try:
                 old_item = old[index]
