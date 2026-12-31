@@ -1,5 +1,8 @@
 # pylint: disable=unused-variable
 
+import json
+
+import pytest
 
 from datafiles import datafile
 from datafiles.utils import logbreak
@@ -81,3 +84,26 @@ def describe_infer():
 
         logbreak("Getting attribute")
         expect(sample.data) == {"a": 1, "b": 2.3}
+
+
+@datafile("../tmp/{self.name}.json", infer=True)
+class SampleAsJSON:
+    name: str
+
+
+def describe_infer_json():
+    @pytest.mark.parametrize(
+        "items",
+        [[], [1, 2], ["a", "b"], [1, "a"], [{"a": 1}, {"b": [2]}], [[1, 2], ["a"]]],
+    )
+    @pytest.mark.parametrize("model", [Sample, SampleAsJSON])
+    def with_list(expect, model, items):
+        sample = model("abc")
+
+        sample.datafile.text = json.dumps({"items": items})
+
+        expect(sample.items) == items
+
+        sample.items.append(items[0] if items else 1)
+
+        expect(model("abc").items) == (items + items[:1] if items else [1])
